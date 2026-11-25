@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54f"/><stop offset="1" stop-color="#f5a300"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="#1f4e79"/>
+<path d="M170 330a40 40 0 0 1 40-40h380a40 40 0 0 1 40 40v330H170z" fill="url(#t)" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+<path d="M630 410h130l100 120v130H630z" fill="url(#t)" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+<path d="M680 450h70l60 72H680z" fill="#1f4e79"/>
+<circle cx="320" cy="680" r="70" fill="#1f4e79" stroke="#fff" stroke-width="22"/>
+<circle cx="740" cy="680" r="70" fill="#1f4e79" stroke="#fff" stroke-width="22"/>
+<rect x="230" y="400" width="300" height="90" rx="12" fill="#fff" stroke="#1f4e79" stroke-width="10"/>
+<rect x="230" y="400" width="40" height="90" rx="8" fill="#1f6fb5"/>
+<text x="400" y="465" font-family="Arial, sans-serif" font-size="58" font-weight="700" fill="#1f4e79" text-anchor="middle">34 TR</text>
+</svg>

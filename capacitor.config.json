@@ -1,0 +1,6 @@
+{
+  "appId": "com.deenizacar.araclar",
+  "appName": "Araçlar",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

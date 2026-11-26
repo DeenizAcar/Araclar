@@ -7,8 +7,7 @@ Araç tanımlama uygulaması (Markalar uygulamasının aynısı, araçlar için)
 
 ## Özellikler
 - **Araç Ekle** / satıra çift dokunma: **Plaka**, **Marka**, **Sevkiyat Aracı** tiki. Aynı plaka ikinci kez eklenemez (boşluklar yok sayılır: `34ABC123` = `34 ABC 123`). Plaka otomatik büyük harfe çevrilir.
-- **Marka önerisi:** Marka sahası, Markalar uygulamasındaki aktif markaları (web'de aynı sitede olduğundan) ve araçlarda kullanılmış markaları önerir.
-- **Tablo:** Plaka, Marka. Seçili satırda **yukarı / aşağı taşı**, **düzenle**, **sil** simgeleri. Sevkiyat araçları plakanın altında `SEVKİYAT` etiketiyle görünür.
+- **Tablo:** Plaka, Marka. Seçili satırda **yukarı / aşağı taşı**, **düzenle**, **sil** simgeleri. Marka kalın yazılır; sevkiyat araçlarının plakasının yanında kırmızı kalın **(S)** görünür.
 - **Sıralama:** *Kayıt Sırasına Göre* (taşınabilir) / *Plakaya Göre* (taşıma yapılamaz).
 - **Arama:** Yazılan her kelime boşluk/Enter ile etikete dönüşür; plaka veya markada geçen araçlar listelenir.
 - **Basılı tutma:** `Kaydı Sil` / `Sevkiyat Aracı Yap`–`Sevkiyat Aracı Değil` / `Vazgeç`. Silinen araç **Silinen Araç Arşivi**'ne gider (Silme Zamanı, Plaka, Marka).

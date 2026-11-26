@@ -4,7 +4,6 @@
 
   // Diğer uygulamalar da bu anahtarları okur: ar_arac = [{id, plaka, marka, sevkiyat}]
   var K_ARAC = 'ar_arac', K_SILINEN = 'ar_silinen';
-  var K_MARKA = 'mk_marka';   // Markalar uygulamasının verisi (aynı sitedeyse marka önerisi için)
 
   var $ = function (id) { return document.getElementById(id); };
   var Cap = window.Capacitor;
@@ -289,9 +288,9 @@
           ikonBtn('icon-btn', 'down', ICO.down, 'Aşağı taşı', i === gorunen.length - 1);
         butonlar += ikonBtn('icon-btn', 'edit', ICO.edit, 'Aracı düzenle') + ikonBtn('icon-btn del', 'del', ICO.x, 'Aracı sil');
       }
-      tr.innerHTML = '<td><span class="fit"><span class="plaka">' + esc(a.plaka) + '</span></span>' +
-        (a.sevkiyat ? '<span class="sevktag">SEVKİYAT</span>' : '') + '</td>' +
-        '<td><span class="fit">' + esc(a.marka) + '</span></td><td class="act">' + butonlar + '</td>';
+      tr.innerHTML = '<td><span class="fit"><span class="plaka">' + esc(a.plaka) + '</span>' +
+        (a.sevkiyat ? '<span class="sevktag" title="Sevkiyat Aracı">(S)</span>' : '') + '</span></td>' +
+        '<td><span class="fit marka">' + esc(a.marka) + '</span></td><td class="act">' + butonlar + '</td>';
       tb.appendChild(tr);
     });
     sigdir(tb);
@@ -377,16 +376,6 @@
     renderTanim(); seciliSatiriGoster();
   });
 
-  // Marka önerileri: Markalar uygulamasındaki aktif markalar (aynı sitedeyse) + araçlarda kullanılanlar
-  function markaOnerileri() {
-    var liste = [], gor = {};
-    function ekle(ad) { ad = tekBosluk(ad); var k = trKucuk(ad); if (ad && !gor[k]) { gor[k] = 1; liste.push(ad); } }
-    oku(K_MARKA, []).forEach(function (m) { if (m && !m.pasif) ekle(m.ad); });
-    araclar.forEach(function (a) { ekle(a.marka); });
-    liste.sort(function (a, b) { return a.localeCompare(b, 'tr', { sensitivity: 'base' }); });
-    $('markaListe').innerHTML = liste.map(function (ad) { return '<option value="' + esc(ad) + '">'; }).join('');
-  }
-
   var duzenlenen = null;
   function aracDialog(a) {
     duzenlenen = a || null;
@@ -395,7 +384,6 @@
     $('inpMarka').value = a ? a.marka : '';
     $('inpSevkiyat').checked = !!(a && a.sevkiyat);
     $('dlgAracErr').textContent = '';
-    markaOnerileri();
     dialogAc('dlgArac');
     setTimeout(function () { $('inpPlaka').focus(); }, 50);
   }
@@ -438,7 +426,7 @@
       var d = new Date(k.zaman), z = tarihYaz(d) + ' ' + saatYaz(d);
       var tr = document.createElement('tr');
       tr.innerHTML = '<td><b>' + z + '</b></td><td><span class="fit"><span class="plaka">' + esc(k.plaka) + '</span></span></td>' +
-        '<td><span class="fit">' + esc(k.marka || '') + '</span></td>';
+        '<td><span class="fit marka">' + esc(k.marka || '') + '</span></td>';
       satirEtkilesim(tr, function (r, x, y) {
         menuAc(x, y, function () {
           onay('Kayıt Sil', '“' + k.plaka + '” silme kaydı arşivden silinsin mi?', function () {

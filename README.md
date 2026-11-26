@@ -6,12 +6,12 @@ Araç tanımlama uygulaması (Markalar uygulamasının aynısı, araçlar için)
 - Android APK: https://deenizacar.github.io/Araclar/apk/
 
 ## Özellikler
-- **Araç Ekle** / satıra çift dokunma: **Plaka**, **Marka**, **Sevkiyat Aracı** tiki. Aynı plaka ikinci kez eklenemez (boşluklar yok sayılır: `34ABC123` = `34 ABC 123`). Plaka otomatik büyük harfe çevrilir.
-- **Tablo:** Plaka, Marka. Seçili satırda **yukarı / aşağı taşı**, **düzenle**, **sil** simgeleri. Marka kalın yazılır; sevkiyat araçlarının plakasının yanında kırmızı kalın **(S)** görünür.
+- **Araç Ekle** / satıra çift dokunma: **Plaka**, yan yana **Marka** ve **Tür**, **Sevkiyat Aracı** tiki. Aynı plaka ikinci kez eklenemez (boşluklar yok sayılır: `34ABC123` = `34 ABC 123`). Plaka otomatik büyük harfe çevrilir.
+- **Tablo:** Plaka, Marka. Seçili satırda **yukarı / aşağı taşı**, **düzenle**, **sil** simgeleri. Marka kolonunda marka ve tür aralarında bir boşlukla kalın yazılır (ör. `Ford Kamyonet`); sevkiyat araçlarının plakasının yanında kırmızı kalın **(S)** görünür.
 - **Sıralama:** *Kayıt Sırasına Göre* (taşınabilir) / *Plakaya Göre* (taşıma yapılamaz).
-- **Arama:** Yazılan her kelime boşluk/Enter ile etikete dönüşür; plaka veya markada geçen araçlar listelenir.
+- **Arama:** Yazılan her kelime boşluk/Enter ile etikete dönüşür; plaka, marka veya türde geçen araçlar listelenir.
 - **Basılı tutma:** `Kaydı Sil` / `Sevkiyat Aracı Yap`–`Sevkiyat Aracı Değil` / `Vazgeç`. Silinen araç **Silinen Araç Arşivi**'ne gider (Silme Zamanı, Plaka, Marka).
-- **Dışa / İçe Aktar:** `.xlsx` (sayfa `Araçlar`: Plaka, Marka, Sevkiyat Aracı = Evet/Hayır). İçe aktarma sadece yeni plakaları ekler.
+- **Dışa / İçe Aktar:** `.xlsx` (sayfa `Araçlar`: Plaka, Marka, Tür, Sevkiyat Aracı = Evet/Hayır). İçe aktarma sadece yeni plakaları ekler.
 - **Kapat** (sadece Android) ve geri tuşu çıkış onayı sorar.
 
 ## Veri (diğer programlarda kullanmak için)
@@ -19,8 +19,8 @@ Veriler cihazda `localStorage`'da tutulur:
 
 | Anahtar | Biçim |
 |---|---|
-| `ar_arac` | `[{id, plaka, marka, sevkiyat}]` — `sevkiyat` true/false, dizinin sırası = kayıt sırası |
-| `ar_silinen` | `[{id, zaman, plaka, marka, sevkiyat}]` — `zaman` ISO tarih |
+| `ar_arac` | `[{id, plaka, marka, tur, sevkiyat}]` — `sevkiyat` true/false, dizinin sırası = kayıt sırası |
+| `ar_silinen` | `[{id, zaman, plaka, marka, tur, sevkiyat}]` — `zaman` ISO tarih |
 
 **Web'de:** Diğer programlar da `deenizacar.github.io` altında yayınlandığı için aynı tarayıcıda `localStorage.getItem('ar_arac')` ile doğrudan okuyabilir.
 

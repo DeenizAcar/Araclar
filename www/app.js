@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  // Diğer uygulamalar da bu anahtarları okur: ar_arac = [{id, plaka, marka, sevkiyat}]
+  // Diğer uygulamalar da bu anahtarları okur: ar_arac = [{id, plaka, marka, tur, sevkiyat}]
   var K_ARAC = 'ar_arac', K_SILINEN = 'ar_silinen';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -14,8 +14,8 @@
   function oku(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function yaz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Kayıt yapılamadı!'); } }
 
-  var araclar = oku(K_ARAC, []);      // [{id, plaka, marka, sevkiyat}]
-  var silinen = oku(K_SILINEN, []);   // [{id, zaman, plaka, marka, sevkiyat}]
+  var araclar = oku(K_ARAC, []);      // [{id, plaka, marka, tur, sevkiyat}]
+  var silinen = oku(K_SILINEN, []);   // [{id, zaman, plaka, marka, tur, sevkiyat}]
   function kaydetArac() { yaz(K_ARAC, araclar); }
   function kaydetSilinen() { yaz(K_SILINEN, silinen); }
 
@@ -31,6 +31,8 @@
   function plakaDuzelt(s) { return trBuyuk(tekBosluk(s)); }
   function plakaAnahtar(s) { return trBuyuk(String(s || '')).replace(/\s+/g, ''); }
   function plakaSirala(a, b) { return a.plaka.localeCompare(b.plaka, 'tr', { sensitivity: 'base', numeric: true }); }
+  // Ön ekranda Marka kolonunda: marka + 1 boşluk + tür
+  function markaTur(a) { return tekBosluk((a.marka || '') + ' ' + (a.tur || '')); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -96,15 +98,15 @@
     return xlsxSoz;
   }
 
-  var BASLIKLAR = ['Plaka', 'Marka', 'Sevkiyat Aracı'];
+  var BASLIKLAR = ['Plaka', 'Marka', 'Tür', 'Sevkiyat Aracı'];
   function disaAktar() {
     xlsxYukle().then(function (X) {
       var rows = araclar.map(function (a) {
-        return { 'Plaka': a.plaka, 'Marka': a.marka, 'Sevkiyat Aracı': a.sevkiyat ? 'Evet' : 'Hayır' };
+        return { 'Plaka': a.plaka, 'Marka': a.marka, 'Tür': a.tur || '', 'Sevkiyat Aracı': a.sevkiyat ? 'Evet' : 'Hayır' };
       });
       var wb = X.utils.book_new();
       var ws = X.utils.json_to_sheet(rows, { header: BASLIKLAR });
-      ws['!cols'] = [{ wch: 16 }, { wch: 30 }, { wch: 15 }];
+      ws['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 20 }, { wch: 15 }];
       X.utils.book_append_sheet(wb, ws, 'Araçlar');
       var b64 = X.write(wb, { bookType: 'xlsx', type: 'base64' });
       var mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -131,8 +133,9 @@
         var plaka = plakaDuzelt(hucre(row, ['plaka', 'plaka no', 'araç plakası', 'arac plakasi']) || row[anahtarlar[0]] || '');
         if (!plaka || ayniPlaka(araclar, plaka) || ayniPlaka(yeni, plaka)) return;
         var marka = tekBosluk(hucre(row, ['marka', 'marka i̇smi', 'marka ismi', 'marka adı']) || (anahtarlar.length > 1 ? row[anahtarlar[1]] : '') || '');
+        var tur = tekBosluk(hucre(row, ['tür', 'tur', 'araç türü', 'arac turu', 'tipi', 'tip', 'model']) || '');
         var sevkiyat = evetMi(hucre(row, ['sevkiyat aracı', 'sevkiyat araci', 'sevkiyat']));
-        yeni.push({ id: uid(), plaka: plaka, marka: marka, sevkiyat: sevkiyat });
+        yeni.push({ id: uid(), plaka: plaka, marka: marka, tur: tur, sevkiyat: sevkiyat });
       });
       if (!yeni.length) { toast('Dosyada eklenecek yeni araç bulunamadı.'); return; }
       onay('İçe Aktar', yeni.length + ' yeni araç eklensin mi? (Var olan kayıtlar silinmez)', function () {
@@ -220,7 +223,7 @@
       });
       box.appendChild(c);
     });
-    $('txtAra').placeholder = araKelimeler.length ? '' : 'Plaka veya marka ara...';
+    $('txtAra').placeholder = araKelimeler.length ? '' : 'Plaka, marka veya tür ara...';
   }
   function araGirdi() {
     var v = $('txtAra').value;
@@ -267,7 +270,7 @@
     var kaynak = sira === 'plaka' ? araclar.slice().sort(plakaSirala) : araclar.slice();
     gorunen = kaynak.filter(function (a) {
       if (!kel.length) return true;
-      var metin = trKucuk(a.plaka + ' ' + a.plaka.replace(/\s+/g, '') + ' ' + a.marka);
+      var metin = trKucuk(a.plaka + ' ' + a.plaka.replace(/\s+/g, '') + ' ' + markaTur(a));
       return kel.some(function (k) { return metin.indexOf(k) >= 0; });
     });
     // seçili kayıt listede yoksa ilk kayıt seçili gelir
@@ -290,7 +293,7 @@
       }
       tr.innerHTML = '<td><span class="fit"><span class="plaka">' + esc(a.plaka) + '</span>' +
         (a.sevkiyat ? '<span class="sevktag" title="Sevkiyat Aracı">(S)</span>' : '') + '</span></td>' +
-        '<td><span class="fit marka">' + esc(a.marka) + '</span></td><td class="act">' + butonlar + '</td>';
+        '<td><span class="fit marka">' + esc(markaTur(a)) + '</span></td><td class="act">' + butonlar + '</td>';
       tb.appendChild(tr);
     });
     sigdir(tb);
@@ -306,7 +309,7 @@
     onay('Araç Sil', '“' + a.plaka + '” silinsin mi?', function () {
       var i = gorunen.indexOf(a);
       araclar = araclar.filter(function (q) { return q.id !== a.id; });
-      silinen.push({ id: uid(), zaman: new Date().toISOString(), plaka: a.plaka, marka: a.marka, sevkiyat: !!a.sevkiyat });
+      silinen.push({ id: uid(), zaman: new Date().toISOString(), plaka: a.plaka, marka: a.marka, tur: a.tur || '', sevkiyat: !!a.sevkiyat });
       // silinenin yerine bir önceki (yoksa sonraki) satır seçili kalır
       var kalan = gorunen.filter(function (q) { return q !== a; });
       seciliId = kalan.length ? kalan[Math.max(0, i - 1)].id : null;
@@ -382,6 +385,7 @@
     $('dlgAracTitle').textContent = a ? 'Araç Düzenle' : 'Araç Ekle';
     $('inpPlaka').value = a ? a.plaka : '';
     $('inpMarka').value = a ? a.marka : '';
+    $('inpTur').value = a ? (a.tur || '') : '';
     $('inpSevkiyat').checked = !!(a && a.sevkiyat);
     $('dlgAracErr').textContent = '';
     dialogAc('dlgArac');
@@ -390,20 +394,22 @@
   function aracKaydet() {
     var plaka = plakaDuzelt($('inpPlaka').value);
     var marka = tekBosluk($('inpMarka').value);
+    var tur = tekBosluk($('inpTur').value);
     if (!plaka) { $('dlgAracErr').textContent = 'Plaka boş olamaz.'; $('inpPlaka').focus(); return; }
     var k = plakaAnahtar(plaka);
     var ayni = araclar.some(function (q) { return q !== duzenlenen && plakaAnahtar(q.plaka) === k; });
     if (ayni) { $('dlgAracErr').textContent = 'Bu plakada bir araç zaten var.'; $('inpPlaka').focus(); return; }
     if (!marka) { $('dlgAracErr').textContent = 'Marka boş olamaz.'; $('inpMarka').focus(); return; }
     var sevkiyat = $('inpSevkiyat').checked;
-    if (duzenlenen) { duzenlenen.plaka = plaka; duzenlenen.marka = marka; duzenlenen.sevkiyat = sevkiyat; seciliId = duzenlenen.id; }
-    else { var y = { id: uid(), plaka: plaka, marka: marka, sevkiyat: sevkiyat }; araclar.push(y); seciliId = y.id; }
+    if (duzenlenen) { duzenlenen.plaka = plaka; duzenlenen.marka = marka; duzenlenen.tur = tur; duzenlenen.sevkiyat = sevkiyat; seciliId = duzenlenen.id; }
+    else { var y = { id: uid(), plaka: plaka, marka: marka, tur: tur, sevkiyat: sevkiyat }; araclar.push(y); seciliId = y.id; }
     kaydetArac(); dialogKapat('dlgArac'); renderTanim(); seciliSatiriGoster();
   }
   $('btnAracKaydet').addEventListener('click', aracKaydet);
   $('inpPlaka').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('inpMarka').focus(); });
   $('inpPlaka').addEventListener('blur', function () { this.value = plakaDuzelt(this.value); });
-  $('inpMarka').addEventListener('keydown', function (e) { if (e.key === 'Enter') aracKaydet(); });
+  $('inpMarka').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('inpTur').focus(); });
+  $('inpTur').addEventListener('keydown', function (e) { if (e.key === 'Enter') aracKaydet(); });
   $('btnAracEkle').addEventListener('click', function () { aracDialog(null); });
   $('txtAra').addEventListener('input', araGirdi);
   $('txtAra').addEventListener('keydown', function (e) {
@@ -426,7 +432,7 @@
       var d = new Date(k.zaman), z = tarihYaz(d) + ' ' + saatYaz(d);
       var tr = document.createElement('tr');
       tr.innerHTML = '<td><b>' + z + '</b></td><td><span class="fit"><span class="plaka">' + esc(k.plaka) + '</span></span></td>' +
-        '<td><span class="fit marka">' + esc(k.marka || '') + '</span></td>';
+        '<td><span class="fit marka">' + esc(markaTur(k)) + '</span></td>';
       satirEtkilesim(tr, function (r, x, y) {
         menuAc(x, y, function () {
           onay('Kayıt Sil', '“' + k.plaka + '” silme kaydı arşivden silinsin mi?', function () {

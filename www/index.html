@@ -17,7 +17,7 @@
   <header class="topbar">
     <div id="araKutu" class="searchbox">
       <span id="araEtiketler" class="tags"></span>
-      <input id="txtAra" type="text" placeholder="Plaka veya marka ara..." autocomplete="off">
+      <input id="txtAra" type="text" placeholder="Plaka, marka veya tür ara..." autocomplete="off">
       <button id="btnAraTemizle" class="xbtn" title="Temizle">✕</button>
     </div>
     <button id="btnAracEkle" class="btn">Araç Ekle</button>
@@ -77,7 +77,10 @@
   <div class="dlg-title"><span id="dlgAracTitle">Araç</span><button class="xbtn dark" data-close>✕</button></div>
   <div class="dlg-body">
     <label>Plaka<input id="inpPlaka" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="34 ABC 123"></label>
-    <label>Marka<input id="inpMarka" type="text" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+    <div class="satir2">
+      <label>Marka<input id="inpMarka" type="text" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+      <label>Tür<input id="inpTur" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Kamyonet, Tır..."></label>
+    </div>
     <label class="chk"><input id="inpSevkiyat" type="checkbox"> Sevkiyat Aracı</label>
     <div id="dlgAracErr" class="err"></div>
   </div>

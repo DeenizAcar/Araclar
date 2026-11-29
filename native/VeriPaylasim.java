@@ -23,6 +23,9 @@ public class VeriPaylasim extends ContentProvider {
     private static final String ANAHTAR = "__ANAHTAR__";
     private static final String IZINLI_ON_EK = "com.deenizacar.";
     private static final String IZINLI_IMZA = "4db5cfa222c17a7caa36075d7bbadf88c565e8a84722507234d071ed6d8ababf";
+    // Teslim Formu, Araçlar ile aynı anahtarla imzalanır
+    private static final String TESLIM_FORMU = "com.deenizacar.teslimformu";
+    private static final String TESLIM_FORMU_IMZA = "44e107214752bf56f3bc7026aaee16eafa93d0ed132f62922373fb7d9f00c52f";
 
     @Override
     public boolean onCreate() { return true; }
@@ -54,7 +57,8 @@ public class VeriPaylasim extends ContentProvider {
                 byte[] d = MessageDigest.getInstance("SHA-256").digest(s.toByteArray());
                 StringBuilder hex = new StringBuilder();
                 for (byte x : d) hex.append(String.format("%02x", x));
-                if (IZINLI_IMZA.equals(hex.toString())) return true;
+                String h = hex.toString();
+                if (IZINLI_IMZA.equals(h) || (TESLIM_FORMU.equals(paket) && TESLIM_FORMU_IMZA.equals(h))) return true;
             }
         } catch (Exception e) {
             return false;
